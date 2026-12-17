@@ -1,0 +1,9 @@
+repositories:
+  navigation2:
+    type: git
+    url: https://github.com/ros-navigation/navigation2.git
+    version: 1c68c212db01f9f75fcb8263a0fbb5dfa711bdea
+  behaviortree_cpp_v3:
+    type: git
+    url: https://github.com/BehaviorTree/BehaviorTree.CPP.git
+    version: 669392a6fafd7ac2f47fad88f581c6913c47ae89

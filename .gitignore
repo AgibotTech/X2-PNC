@@ -1,0 +1,25 @@
+# colcon / ROS2 构建产物（每台机器自己 build，不进版本库）
+build/
+install/
+log/
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# 备份 & 一次性补丁脚本（历史交给 git，不再堆 .bak）
+*.bak
+patch_rpp.py
+patch_sync.py
+
+# 运行时诊断输出
+stuck_diag.log
+
+# 编辑器/系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+.claude/settings.local.json

@@ -1,0 +1,22 @@
+ARG BASE_IMAGE=localhost/agi/aimdk-dev:dev
+FROM ${BASE_IMAGE}
+
+LABEL org.opencontainers.image.title="AIMDK open_pnc"
+USER root
+
+# Nav2 1.1.18 source build dependencies. Ruckig 0.15.3 is already in the base image.
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    libeigen3-dev nlohmann-json3-dev libompl-dev liborocos-kdl-dev \
+    libboost-program-options-dev libboost-filesystem-dev \
+    libboost-serialization-dev libboost-system-dev \
+    python3-numpy python3-yaml python3-opencv \
+    && rm -rf /var/lib/apt/lists/*
+
+# ROS Humble CMake configs hardcode /usr/local/lib/python3.10/dist-packages/numpy/core/include.
+# apt installs numpy under /usr/lib/python3/dist-packages, so link it where ROS looks.
+RUN mkdir -p /usr/local/lib/python3.10/dist-packages && \
+    ln -sfn /usr/lib/python3/dist-packages/numpy /usr/local/lib/python3.10/dist-packages/numpy && \
+    test -d /usr/local/lib/python3.10/dist-packages/numpy/core/include
+
+WORKDIR /home/agi
+CMD ["sleep", "infinity"]

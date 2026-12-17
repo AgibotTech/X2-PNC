@@ -1,0 +1,46 @@
+<!--
+  Navigation with periodic replanning and recovery.
+  Based on Nav2's navigate_to_pose_w_replanning_and_recovery tree.
+
+  Recovery order: clear costmaps and wait 1 s, back up, spin counter-clockwise,
+  spin clockwise, then wait 2 s. Navigation is retried between recovery actions.
+  The clearing wait allows costmap observations to update before replanning.
+
+  BackUp requests 0.40 m at 0.35 m/s. Ensure the rear path is clear before use;
+  costmap collision checks do not provide coverage for rear sensor blind spots.
+  Spin requests +1.57 rad and -1.57 rad on successive recovery attempts.
+
+  open_pnc.launch.py selects this tree without modifying Nav2's system defaults.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="3.0">
+          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearingActions">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+            <Wait name="RetryThrottle" wait_duration="1.0"/>
+          </Sequence>
+          <BackUp backup_dist="0.40" backup_speed="0.35"/>
+          <Spin spin_dist="1.57"/>
+          <Spin spin_dist="-1.57"/>
+          <Wait wait_duration="2"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

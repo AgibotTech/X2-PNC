@@ -1,0 +1,5 @@
+{
+  "revision": "open_pnc_turn_braking_v1",
+  "upstream_version": "1.1.18",
+  "package": "nav2_controller"
+}

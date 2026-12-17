@@ -1,0 +1,208 @@
+# Current robot configuration; launch independently selects localization and obstacle inputs.
+bt_navigator:
+  ros__parameters:
+    global_frame: map
+    robot_base_frame: body_zup
+    odom_topic: /Odometry
+    bt_loop_duration: 10
+    default_server_timeout: 20
+controller_server:
+  ros__parameters:
+    controller_frequency: 20.0
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugins:
+    - progress_checker
+    goal_checker_plugins:
+    - goal_checker
+    controller_plugins:
+    - FollowPath
+    progress_checker:
+      plugin: nav2_controller::SimpleProgressChecker
+      required_movement_radius: 0.5
+      movement_time_allowance: 10.0
+    goal_checker:
+      plugin: nav2_controller::SimpleGoalChecker
+      xy_goal_tolerance: 0.35
+      yaw_goal_tolerance: 0.45
+      stateful: true
+    FollowPath:
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+      desired_linear_vel: 0.25
+      lookahead_dist: 0.4
+      min_lookahead_dist: 0.3
+      max_lookahead_dist: 0.9
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: false
+      transform_tolerance: 0.2
+      min_approach_linear_velocity: 0.2
+      approach_velocity_scaling_dist: 0.6
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.5
+      use_regulated_linear_velocity_scaling: true
+      use_cost_regulated_linear_velocity_scaling: true
+      inflation_cost_scaling_factor: 1.5
+      cost_scaling_dist: 1.2
+      cost_scaling_gain: 0.6
+      regulated_linear_scaling_min_radius: 0.9
+      regulated_linear_scaling_min_speed: 0.2
+      use_rotate_to_heading: true
+      rotate_to_heading_min_angle: 1.308996939
+      path_turn_braking_enabled: true
+      path_turn_rate_frame: camera_init
+      path_turn_exit_angle: 0.34906585
+      path_turn_braking_accel: 1.6
+      path_turn_reaction_time: 0.25
+      max_angular_vel: 0.85
+      max_angular_accel: 16.0
+      rotate_to_heading_angular_vel: 0.8
+      max_robot_pose_search_dist: 10.0
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      update_frequency: 10.0
+      publish_frequency: 10.0
+      global_frame: map
+      robot_base_frame: body_zup
+      rolling_window: true
+      width: 6
+      height: 6
+      resolution: 0.05
+      robot_radius: 0.35
+      plugins:
+      - static_layer
+      - inflation_layer
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /open_pnc/static_map
+        subscribe_to_updates: false
+        map_subscribe_transient_local: true
+        trinary_costmap: true
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        cost_scaling_factor: 1.5
+        inflation_radius: 1.2
+      always_send_full_costmap: true
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      update_frequency: 10.0
+      publish_frequency: 10.0
+      global_frame: map
+      robot_base_frame: body_zup
+      robot_radius: 0.35
+      resolution: 0.05
+      track_unknown_space: true
+      plugins:
+      - static_layer
+      - inflation_layer
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /open_pnc/static_map
+        subscribe_to_updates: false
+        map_subscribe_transient_local: true
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        cost_scaling_factor: 1.5
+        inflation_radius: 0.75
+      always_send_full_costmap: true
+planner_server:
+  ros__parameters:
+    expected_planner_frequency: 3.0
+    planner_plugins:
+    - GridBased
+    GridBased:
+      plugin: nav2_smac_planner/SmacPlanner2D
+      tolerance: 0.25
+      downsample_costmap: false
+      downsampling_factor: 1
+      allow_unknown: true
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 3.0
+      cost_travel_multiplier: 3.0
+      use_final_approach_orientation: false
+      smoother:
+        max_iterations: 1000
+        w_smooth: 0.3
+        w_data: 0.2
+        tolerance: 1.0e-10
+behavior_server:
+  ros__parameters:
+    local_costmap_topic: local_costmap/costmap_raw
+    global_costmap_topic: global_costmap/costmap_raw
+    local_frame: map
+    global_frame: map
+    robot_base_frame: body_zup
+    transform_tolerance: 0.2
+    cycle_frequency: 10.0
+    simulate_ahead_time: 1.0
+    max_rotational_vel: 0.85
+    min_rotational_vel: 0.8
+    rotational_acc_lim: 1.6
+    spin_predictive_braking: true
+    spin_braking_rate_frame: camera_init
+    spin_braking_reaction_time: 0.25
+    spin_braking_tolerance: 0.45
+    spin_braking_decel: 1.0
+    behavior_plugins:
+    - spin
+    - backup
+    - drive_on_heading
+    - wait
+    - assisted_teleop
+    spin:
+      plugin: nav2_behaviors/Spin
+    backup:
+      plugin: nav2_behaviors/BackUp
+    drive_on_heading:
+      plugin: nav2_behaviors/DriveOnHeading
+    wait:
+      plugin: nav2_behaviors/Wait
+    assisted_teleop:
+      plugin: nav2_behaviors/AssistedTeleop
+lifecycle_manager:
+  ros__parameters:
+    autostart: true
+    node_names:
+    - controller_server
+    - planner_server
+    - behavior_server
+    - bt_navigator
+cmd_vel_bridge:
+  ros__parameters:
+    register_input_source: true
+    raise_min_linear_velocity: false
+    raise_min_angular_while_moving: false
+    min_angular: 0.8
+    max_angular: 0.85
+    max_acceleration:
+    - 0.5
+    - 0.5
+    - 1.6
+    max_jerk:
+    - 2.5
+    - 2.5
+    - 8.0
+lifecycle_manager:
+  ros__parameters:
+    transition_timeout: 10.0
+    state_query_timeout: 2.0
+    state_query_attempts: 3
+static_map_bridge:
+  ros__parameters:
+    map_service_timeout: 30.0
+    png_free_bgr:
+    - 241
+    - 229
+    - 224
+    png_obstacle_bgr:
+    - 189
+    - 166
+    - 157
+    memory_sec: 2.0
+    grid_max_age: 2.0
+    max_tf_age: 1.0
+    merge_rate: 5.0
