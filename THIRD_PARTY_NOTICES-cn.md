@@ -2,8 +2,7 @@
 
 **简体中文** | [English](THIRD_PARTY_NOTICES.md)
 
-本仓库中由 AgiBot 原创的代码和文档以根目录 [LICENSE](LICENSE) 的木兰宽松许可证第 2 版授权。
-版权归属与对外授权范围仍须公司最终确认，待办见 [LICENSES-cn.md](LICENSES-cn.md#分发与公开前待办)。
+根目录 [LICENSE](LICENSE) 包含木兰宽松许可证第 2 版文本，但自研代码和文档的版权归属与对外授权范围仍待公司最终确认。不能据此推断整个仓库已获得统一授权；待办见 [LICENSES-cn.md](LICENSES-cn.md#分发与公开前待办)。
 
 本文件列出随仓库包含的第三方源码和构建时下载的依赖。**不改变任何第三方许可，也不替代各组件目录内的 LICENSE 原文。**
 
@@ -16,7 +15,7 @@
 | Nav2 `nav2_lifecycle_manager`（改造） | `src/open_pnc_bringup/nav2_overrides/nav2_lifecycle_manager/` | Apache-2.0 | <https://github.com/ros-navigation/navigation2> |
 | Nav2 `nav2_regulated_pure_pursuit_controller`（改造） | `src/open_pnc_bringup/nav2_overrides/nav2_regulated_pure_pursuit_controller/` | Apache-2.0 | <https://github.com/ros-navigation/navigation2> |
 
-四个包基于 Nav2 Humble **1.1.18**，改动内容见 [override 说明](src/open_pnc_bringup/nav2_overrides/README.md)：
+四个包基于 Nav2 Humble **1.1.18**，改动内容见 [覆盖包说明](src/open_pnc_bringup/nav2_overrides/README-cn.md)：
 到达判定、预测式旋转制动、生命周期 RPC 超时与状态对账。
 
 ## 2. 构建时下载的依赖（不随仓库分发）

@@ -2,15 +2,13 @@
 
 **English** | [简体中文](README-cn.md)
 
-## 1. What it does
+## 1. Overview
 
-Navigation for the AgiBot X2, built on ROS 2 Humble and Nav2:
+PnC stands for planning and control. Given a map, the robot's current position, and a goal, this project plans a route for the AgiBot X2 and follows it. It accepts obstacle grids from a perception module or point clouds from lidar. It does not build maps, estimate the robot's position, or provide perception.
 
-- **Path planning**: global planning and local path tracking.
-- **Obstacle avoidance**: either perception grids or lidar point clouds.
-- **Localization**: open-source or closed-source options.
+The project uses Nav2 for planning and path tracking. It adapts how Nav2 decides that the robot has reached its goal, slows down during turns, and recovers when navigation services do not respond in time.
 
-See [Usage examples](docs/en/usage-examples.md) for how to launch and run integration checks.
+**First run:** Start with [Getting started](docs/en/getting-started.md) to build the project and check package paths on the X2's PC2 board. These checks do not start navigation or replace on-robot integration testing.
 
 [![Lingxi X2 navigation demo](docs/assets/demo-cover.png)](docs/assets/demo.mp4)
 
@@ -54,7 +52,7 @@ Download the SDK and version information from the AgiBot X2 site:
 
 <https://x2-aimdk.agibot.com/>
 
-Prepare `/opt/ros/humble`, `/home/agi/aimdk/src/aimdk_msgs`, and a readable `/home/agi/.aima/env/super_client.xml` on the host. Follow the "develop in a container" section of the site to prepare the local base image `localhost/agi/aimdk-dev:dev`.
+The manufacturer ROS 2, SDK, local base image, and DDS profile are not included. See [Prepare the environment](docs/en/getting-started.md#1-prepare-the-environment) for the default mount paths and checks. This repository alone is not enough to run navigation on hardware.
 
 ## 5. Upstream projects and modifications
 
@@ -65,7 +63,7 @@ recovery. The full list and licenses are in [Third-party notices](THIRD_PARTY_NO
 | --- | --- | --- | --- |
 | [Nav2](https://github.com/ros-navigation/navigation2) (Humble 1.1.18) | Apache-2.0 | four packages under `src/open_pnc_bringup/nav2_overrides/`; other packages downloaded at build time | `nav2_controller` preserves same-goal XY arrival state and checks arrival before publishing velocity; `nav2_regulated_pure_pursuit_controller` adds predictive stopping and measured-yaw settling; `nav2_behaviors` adds predictive stopping for Spin recovery; `nav2_lifecycle_manager` adds bounded service discovery and state reconciliation |
 | [BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP) (3.8.7) | Apache-2.0 | downloaded at build time | Used unchanged as a Nav2 dependency |
-| AimDK SLAM (same repository, `extra/slam`) | see that module | external localization source | This module ships none of its code; it only consumes its `map → body_zup` TF and map files |
+| AimDK SLAM (`extra/slam` in the separate AimDK SDK) | see that module | external localization source | This module ships none of its code; it only consumes its `map → body_zup` TF and map files |
 
 ## 6. Documentation
 
@@ -79,10 +77,8 @@ For a first deployment, start with Getting started and complete the environment 
 
 ## 7. Licenses
 
-Original code and documentation in this repository are licensed under [Mulan PSL v2](LICENSE).
-Third-party components (Nav2, BehaviorTree.CPP, ROS 2, and others) follow their own licenses; see
-[Third-party notices](THIRD_PARTY_NOTICES.md).
+The root [LICENSE](LICENSE) contains a Mulan PSL v2 text, but the copyright ownership and external authorization scope of the original code and documentation are still **pending confirmation**. Do not infer that the whole repository is licensed under Mulan PSL v2 from that file alone.
 
-Component license records and open items are in [LICENSES.md](LICENSES.md). That file still records unresolved
-license items; the release review is not complete, and this repository must not be labeled as a whole under
-Apache-2.0, MIT, or "open-source compliant".
+Third-party components (Nav2, BehaviorTree.CPP, ROS 2, and others) follow their own licenses; see
+[Third-party notices](THIRD_PARTY_NOTICES.md). Component records and unresolved items are in [LICENSES.md](LICENSES.md).
+Until that review is complete, this repository must not be labeled as a whole under Apache-2.0, MIT, Mulan PSL v2, or "open-source compliant".

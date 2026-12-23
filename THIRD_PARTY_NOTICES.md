@@ -2,8 +2,7 @@
 
 **English** | [简体中文](THIRD_PARTY_NOTICES-cn.md)
 
-Original code and documentation in this repository are licensed under the Mulan PSL v2 in the root [LICENSE](LICENSE).
-Copyright ownership and the external authorization scope still need company confirmation; see
+The root [LICENSE](LICENSE) contains Mulan PSL v2 text, but the copyright ownership and external authorization scope of the original code and documentation are still pending confirmation. Do not infer a repository-wide grant from that file; see
 [LICENSES.md](LICENSES.md#distribution-and-pre-publication-checklist).
 
 This file lists third-party source shipped with the repository and dependencies downloaded at build time.

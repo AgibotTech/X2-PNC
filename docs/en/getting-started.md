@@ -9,30 +9,32 @@
 3. [Dependencies and download sources](#3-dependencies-and-download-sources)
 4. [Build the workspace](#4-build-the-workspace)
 5. [Load and check the runtime environment](#5-load-and-check-the-runtime-environment)
-6. [Next steps](#6-next-steps)
+6. [First stationary integration check](#6-first-stationary-integration-check)
 
-> **Safety:** disable the robot's native navigation, localization (SLAM), and perception, and switch to
-> `Self_Navigation_SLAM` before use. See the [safety notice](../../README.md#3-safety-notice) for the full requirements.
+> **Safety:** Building and checking package paths do not start navigation. Before integrating on the robot, follow the [safety notice](../../README.md#3-safety-notice) and [integration prerequisites](usage-examples.md#1-prepare-for-integration-checks) to identify which programs to stop and which localization source to use. Keep native SLAM running when using native localization.
 
 ## 1. Prepare the environment
 
-Use rootless Podman as `agi` on the AgiBot X2 PC2 (ARM64). This module targets AimDK 1.2. Use robot firmware, an SDK, and a module revision from the same generation.
+Use rootless Podman (containers run without root privileges) as `agi` on the AgiBot X2 PC2 (ARM64). This module targets AimDK 1.2; the robot firmware and SDK must match. This repository does not ship a standalone simulator or a ready-to-use map.
 
-- Follow the “Develop in a Container” chapter of the [X2 AimDK site](https://x2-aimdk.agibot.com/) to prepare the local base image `localhost/agi/aimdk-dev:dev`.
-- On the host, check for `/opt/ros/humble` (manufacturer ROS 2), `/home/agi/aimdk/src/aimdk_msgs` (the matching SDK), and a readable `/home/agi/.aima/env/super_client.xml` (manufacturer DDS profile). If the manufacturer ROS environment does not provide `aimdk_msgs`, follow the SDK documentation to build the matching SDK first. PnC does not build it for you.
-- Put the repository in a directory writable by `agi`. Use a real path without symlinks, spaces, colons, or newlines. The container mounts it at the same path, so build outputs remain on the host. The first build needs access to the image's system dependencies and the pinned Nav2 and BehaviorTree.CPP sources if they are not already available.
+1. Follow “Develop in a Container” on the [X2 AimDK site](https://x2-aimdk.agibot.com/) to obtain manufacturer ROS 2 Humble, the matching SDK, the local base image `localhost/agi/aimdk-dev:dev`, and the manufacturer DDS profile (used for ROS 2 discovery and communication). They are not included here; if you cannot obtain them from the manufacturer, do not substitute distribution binaries. If manufacturer ROS does not provide `aimdk_msgs`, follow the vendor's instructions to build the matching SDK. PnC does not build it for you.
+2. Put this repository in a directory writable by `agi`, using a real path without symlinks, spaces, colons, or newlines. The container mounts it at the same path, so build outputs remain on the host.
+3. In **Bash on the PC2 host · any directory**, replace `PNC_ROOT` with your actual checkout path and run the checks below. The other two paths are the **fixed host mount sources** in `container/run.sh`, not environment-variable options read by that script:
+
+   ```bash
+   PNC_ROOT=/path/to/pnc
+   SDK_HOST_ROOT=/home/agi/aimdk
+   DDS_HOST_XML=/home/agi/.aima/env/super_client.xml
+   cd "$PNC_ROOT" && test -d container && test -d /opt/ros/humble &&
+     test -d "$SDK_HOST_ROOT/src/aimdk_msgs" && test -r "$DDS_HOST_XML" &&
+     podman image exists localhost/agi/aimdk-dev:dev
+   ```
+
+   Continue only if the checks exit with status `0`. If the SDK or DDS file lives elsewhere, prepare the mount sources above using the vendor instructions first; setting `AIMDK_ROOT` or passing `dds_profile` alone does not mount host files.
 
 ## 2. Create and enter the container
 
-Run these commands from the **PnC repository root on the PC2 host**. Change into the repository root first (the directory containing `container/`); otherwise the relative script paths will not resolve:
-
-```bash
-cd /home/agi/pnc   # replace with the path where you placed this repository
-pwd                # confirm container/ exists in this directory
-ls container/
-```
-
-After `pwd` matches and `container/` is present, continue. If copying the repository stripped the executable bits, first run `chmod +x tools/nav2/*.sh`.
+Run from the **PC2 host · PnC repository root**. If copying the repository stripped the executable bits, first run `chmod +x tools/nav2/*.sh` from that directory.
 
 ```bash
 bash container/build_image.sh
@@ -53,19 +55,11 @@ The build needs network access:
 - **apt system packages**: listed in [container/Containerfile](../../container/Containerfile); if they time out, edit `/etc/apt/sources.list` in the base image.
 - **Nav2 and BehaviorTree.CPP**: cloned from GitHub at pinned commits by `tools/nav2/nav2.py` (see [nav2.repos](../../tools/nav2/nav2.repos)).
 
-**If the network times out, switch the download source yourself**; no mirror is configured here. A Git mirror can be
-set with `GIT_CONFIG_*` environment variables:
-
-```bash
-GIT_CONFIG_COUNT=1 \
-GIT_CONFIG_KEY_0=url.https://ghfast.top/https://github.com/.insteadOf \
-GIT_CONFIG_VALUE_0=https://github.com/ \
-bash container/build.sh
-```
-
-You can also pre-clone into `nav2_ws/src` on a networked machine; the script verifies the commit before reuse.
+**If the network times out, handle the network access in your environment**; this repository does not configure a third-party mirror. On a networked machine, clone the sources from the official GitHub repositories listed in [nav2.repos](../../tools/nav2/nav2.repos) into `nav2_ws/src`; the script verifies the pinned commits before reuse.
 
 ## 4. Build the workspace
+
+Run inside the **PnC container · repository root**:
 
 ```bash
 test -r /etc/ros_dds_configuration.xml && bash container/build.sh
@@ -97,6 +91,27 @@ ros2 pkg prefix open_pnc_bringup
 
 The first should resolve under `nav2_overrides_ws/install`, and the second to the repository's `install` directory. This does not verify DDS communication or navigation on the robot. Run `exit` to leave the shell without stopping the container.
 
-## 6. Next steps
+## 6. First stationary integration check
 
-Go to the [usage examples](usage-examples.md) to select localization and obstacle sources and prepare the required map and upstream inputs.
+1. **Prepare the external inputs first.** This example selects `open` localization, a file map, and `lidar` obstacles; it does not need an FFS perception grid. Have the on-site operator start localization and the sensor using their own documentation. PnC does not ship these services or their maps. This repository does not verify how to obtain, install, or calibrate external SLAM or generate its maps. If you cannot get the inputs below, stop after the package-path checks in section 5.
+
+   | Item | Check before launch |
+   | --- | --- |
+   | Localization | Fresh `map → body_zup` TF (coordinate transform) and odometry on the default `/Odometry` topic. |
+   | `map_path` | 2D YAML and image for the map used by localization, both readable inside the container; do not use a `.db` file or a point cloud. |
+   | `lidar_topic` | Fresh `sensor_msgs/msg/PointCloud2` data; the actual message frame must be transformable to `map`. The default is `/aima/hal/sensor/lidar_chest_front/lidar_pointcloud`; use this argument for another topic. |
+   | `lidar_min_height` | Check the lower cloud height bound in `map`; default −0.85 m. |
+   | `lidar_max_height` | Check the upper cloud height bound in `map`; default 0.5 m. Both defaults assume the floor is near `map.z=-1 m`; they are not heights above ground. |
+   | `use_cmd_vel_bridge` | Keep at `false` for the stationary check; do not send navigation goals. |
+
+2. **Start without connecting to motion control.** The on-site operator must follow the [safety notice](../../README.md#3-safety-notice) and confirm the robot is stationary, other sources cannot command motion, and the emergency stop is available. In the **PnC container · repository root**, with the environment from section 5 loaded, enter the actual map path from the localization export or the operator rather than assuming a fixed layout:
+
+   ```bash
+   read -r -p 'Map YAML path inside the container: ' MAP_YAML &&
+     test -n "$MAP_YAML" && test -r "$MAP_YAML" &&
+     ros2 launch open_pnc_bringup open_pnc.launch.py \
+       localization_source:=open obstacle_source:=lidar \
+       "map_path:=$MAP_YAML" use_cmd_vel_bridge:=false
+   ```
+
+3. **Observe and stop.** Once you see `Selected map and localization TF are ready` and `Managed nodes are active`, use the [read-only checks](usage-examples.md#6-read-only-checks) to inspect node state, map, and lidar data. Startup readiness does not confirm point cloud input. Press `Ctrl+C` in the launch terminal to stop this launch; exiting a container shell does not stop the container or its external services. These checks do not validate locomotion, obstacle avoidance, or goal arrival. See [Usage examples](usage-examples.md) to switch inputs.

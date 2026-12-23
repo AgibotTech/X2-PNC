@@ -6,7 +6,7 @@ This file records the current licensing status of each part of open_pnc and the 
 
 ## Original code and documentation
 
-The copyright ownership and external authorization scope of the original bringup, bridge, launch configuration, tools, and documentation are still to be confirmed.
+The copyright ownership and external authorization scope of the original bringup, bridge, launch configuration, tools, and documentation are still to be confirmed. The root [LICENSE](LICENSE) contains Mulan PSL v2 and an applicability statement, while the package metadata still declares no valid license. The rights holder needs to reconcile these records; this document does not select a license or change existing notices.
 
 - The license fields in [open_pnc_bringup/package.xml](src/open_pnc_bringup/package.xml) and [setup.py](src/open_pnc_bringup/setup.py) are still `TODO: License declaration`, which is not a valid license name.
 - This cleanup does not choose a license for the original parts and does not modify the existing package fields.

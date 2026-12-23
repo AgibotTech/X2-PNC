@@ -25,20 +25,20 @@ Lifecycle requests wait up to 10 seconds by default. If a reply is lost, the man
 
 See [Usage examples](../../docs/en/usage-examples.md) for the four localization and obstacle combinations, map selection, and launch arguments.
 
-To inspect the map and planning without connecting to MC, pass `use_cmd_vel_bridge:=false`. Enabling the velocity bridge registers an MC input source, so the original closed-source PnC must not publish motion commands at the same time.
+For stationary checks, pass `use_cmd_vel_bridge:=false` and do not send navigation goals. `register_input_source:=false` does not disable the bridge. Follow the [read-only checks](../../docs/en/usage-examples.md#6-read-only-checks) to inspect the map, localization, and obstacle data.
 
 ## Map input
 
 The map interfaces follow the AimDK SLAM interface chapter; see the "SLAM" section of the [X2 AimDK site](https://x2-aimdk.agibot.com/). This package defines only the input methods below.
 
-- File input: `map_path` points at a standard YAML, and image paths resolve relative to the YAML. Resolution, origin, and yaw are preserved; rows are flipped from a top-row start to the ROS bottom-row start. Pass `map_origin_top_left:=true` only when you know the file uses a top-left origin.
-- Service input: pass either `map_id` or `map_name`, which calls `/aimdk_5Fmsgs/srv/GetStoredMap` or `GetStoredMapByName` respectively. If a by-name response has no valid grid, request GetStoredMap again with the returned `map_id`.
+- File input: `map_path` points at a standard YAML, and image paths resolve relative to the YAML. Resolution and yaw are preserved, as is the YAML origin by default; rows are flipped from a top-row start to the ROS bottom-row start. Pass `map_origin_top_left:=true` only when you know the file uses a top-left origin.
+- Service input: pass either `map_id` or `map_name`, which calls `/aimdk_5Fmsgs/srv/GetStoredMap` or `/aimdk_5Fmsgs/srv/GetStoredMapByName` respectively. If a by-name response has no valid grid, request GetStoredMap again with the returned `map_id`.
 - Prefer `map_info + data` from the response and keep the service grid order without flipping again. The vendor map service's `map_info.origin` refers to the top-left pixel center, so before publishing, shift the map by `(height-1) × resolution` along negative Y, giving a ROS bottom-left origin; the shift rotates with the origin yaw. When the data is invalid, build the map from `occupancy_map_png + grid_map_info` in the response.
 - The `map_path` in a service response is an internal robot path. This package does not read it and does not require access to the run account or the MapManagerModule directory.
 - The PNG fallback uses the documented pixel-orientation conversion with `resolution=1/pixels_per_meter` and a base-map origin of `(-origin_u/resolution_pixels_per_meter, (origin_v-(height-1))/resolution_pixels_per_meter)`, flipping image rows. Configure the three-value BGR palettes with `static_map_bridge.png_free_bgr` and `png_obstacle_bgr` in the parameter file; unknown colors stay unknown instead of becoming free space.
 - This package consumes occupancy grids. Navigation topology points, paths, and virtual-wall regions in the service response are not converted into navigation constraints automatically.
 
-Nav2 and the MC velocity bridge start only after both a valid base map and a fresh `map → robot_base_frame` TF arrive. A service timeout or a map load failure terminates startup.
+Nav2 and, if enabled, the MC velocity bridge start only after both a valid base map and a fresh `map → robot_base_frame` TF arrive. A service timeout or a map load failure terminates startup.
 
 ## Obstacle input
 
@@ -53,7 +53,7 @@ Lidar marking reaches 4 m and ray clearing reaches 5 m; the static layer merges 
 
 ## Steering and goal parameters
 
-Navigation parameters live in `config/nav2.yaml`, and the map is selected through launch arguments.
+Navigation parameters live in `src/open_pnc_bringup/config/nav2.yaml`, and the map is selected through launch arguments.
 
 - Goal tolerance is 0.35 m and 0.45 rad; replanning toward the same goal keeps the reached-position state and checks arrival before publishing a new velocity.
 - Mid-path in-place alignment engages at 75°; `FollowPath.path_turn_exit_angle=0.349065850` leaves a 20° target residue, with 0.25 s of response margin and a braking estimate of 1.6 rad/s².
@@ -70,4 +70,4 @@ Navigation parameters live in `config/nav2.yaml`, and the map is selected throug
 - `static_map_bridge.py` / `stored_map_client.py` / `map_codec.py`: file and service map input.
 - `ffs_map_bridge.py` / `grid_projection.py` / `tf_listener.py`: perception grid fusion and TF reception.
 - `cmd_vel_bridge.py`: conversion from navigation velocity to MC commands, speed limiting, and stopping.
-- `nav2_overrides/`: four Nav2 extension packages, retaining upstream copyrights and the Apache-2.0 license.
+- [Override notes](nav2_overrides/README.md): four Nav2 extension packages, retaining upstream copyrights and the Apache-2.0 license.

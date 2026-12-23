@@ -6,7 +6,7 @@
 
 ## 自研代码与文档
 
-自研 bringup、桥接、启动配置、工具及文档的版权归属和对外授权范围尚待确认。
+自研 bringup、桥接、启动配置、工具及文档的版权归属和对外授权范围尚待确认。 根目录 [LICENSE](LICENSE) 载有木兰宽松许可证第 2 版及其适用声明，而包元数据仍未声明有效许可证。这一冲突需要权利方核实并统一；本记录不选择许可证或更改现有声明。
 
 - [open_pnc_bringup/package.xml](src/open_pnc_bringup/package.xml) 和 [setup.py](src/open_pnc_bringup/setup.py) 的许可字段仍为 `TODO: License declaration`，不是有效的许可证名称。
 - 本次整理不替自研部分选择许可证，不修改现有包字段。
@@ -21,7 +21,7 @@
 | `src/open_pnc_bringup/nav2_overrides/nav2_behaviors/` | Apache-2.0 | [许可原文](src/open_pnc_bringup/nav2_overrides/nav2_behaviors/LICENSE) |
 | `src/open_pnc_bringup/nav2_overrides/nav2_lifecycle_manager/` | Apache-2.0 | [许可原文](src/open_pnc_bringup/nav2_overrides/nav2_lifecycle_manager/LICENSE) |
 
-这四个包基于 Nav2 Humble 1.1.18。上游来源、扩展功能及隔离构建方式见 [override 说明](src/open_pnc_bringup/nav2_overrides/README.md)。保留各包独立的许可证和源文件声明；这些 Apache-2.0 文本**不替其他自研文件或全部运行依赖授予许可**。
+这四个包基于 Nav2 Humble 1.1.18。上游来源、扩展功能及隔离构建方式见 [覆盖包说明](src/open_pnc_bringup/nav2_overrides/README-cn.md)。保留各包独立的许可证和源文件声明；这些 Apache-2.0 文本**不替其他自研文件或全部运行依赖授予许可**。
 
 ## 构建和运行依赖
 

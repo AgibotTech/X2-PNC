@@ -25,20 +25,20 @@
 
 四种定位与避障组合、地图选择和启动参数见[使用示例](../../docs/cn/usage-examples.md)。
 
-若仅查看地图/规划、不接入 MC，传 `use_cmd_vel_bridge:=false`。启用速度桥时会注册 MC 输入源，原闭源 PnC 不应同时输出运动指令。
+仅做静态联调时传 `use_cmd_vel_bridge:=false`，且不发送导航目标。`register_input_source:=false` 不会关闭速度桥。按[只读检查](../../docs/cn/usage-examples.md#6-只读检查)核对地图、定位和障碍物数据。
 
 ## 地图输入
 
 地图接口与 AimDK 的 SLAM 接口章节一致，见 [X2 AimDK 官网](https://x2-aimdk.agibot.com/) 的「SLAM」部分。本包只约定以下输入方式：
 
-- 文件输入：`map_path` 指向标准 YAML，图像路径相对 YAML 解析。保留分辨率、原点和偏航；图像由顶行起始翻转为 ROS 底行起始。只有确知文件使用左上角原点时才传 `map_origin_top_left:=true`。
-- 服务输入：传 `map_id` 或 `map_name` 其中之一。分别调用 `/aimdk_5Fmsgs/srv/GetStoredMap` 或 `GetStoredMapByName`。按名响应没有有效栅格时，用返回的 `map_id` 再请求 GetStoredMap。
+- 文件输入：`map_path` 指向标准 YAML，图像路径相对 YAML 解析。保留分辨率和偏航，默认保留 YAML 原点；图像由顶行起始翻转为 ROS 底行起始。只有确知文件使用左上角原点时才传 `map_origin_top_left:=true`。
+- 服务输入：传 `map_id` 或 `map_name` 其中之一。分别调用 `/aimdk_5Fmsgs/srv/GetStoredMap` 或 `/aimdk_5Fmsgs/srv/GetStoredMapByName`。按名响应没有有效栅格时，用返回的 `map_id` 再请求 GetStoredMap。
 - 优先使用响应的 `map_info + data`，保持服务栅格顺序，不再次翻转。厂商地图服务的 `map_info.origin` 对应左上角像素中心，发布前沿地图负 Y 方向平移 `(height-1) × resolution`，得到 ROS 左下角原点；平移随原点偏航角旋转。数据无效时使用响应里的 `occupancy_map_png + grid_map_info` 生成地图。
 - 服务响应的 `map_path` 是机器人内部路径，本包不读取它，不要求访问 run 账户或 MapManagerModule 目录。
 - PNG 回退使用文档的像素方向转换，`resolution=1/pixels_per_meter`，底图 origin 为 `(-origin_u/resolution_pixels_per_meter, (origin_v-(height-1))/resolution_pixels_per_meter)`，图像行翻转。BGR 三值调色板可在参数文件的 `static_map_bridge.png_free_bgr/png_obstacle_bgr` 配置；未知颜色保持未知，不将其填为空闲。
 - 本包消费占据栅格；服务中的导航拓扑点、路径和虚拟墙 Region 不自动转换为导航约束。
 
-只有有效底图和新鲜 `map → robot_base_frame` TF 都到达后，才启动 Nav2 和 MC 速度桥。服务等待超时或地图加载失败会终止启动。
+只有有效底图和新鲜 `map → robot_base_frame` TF 都到达后，才启动 Nav2；只有启用时才启动 MC 速度桥。服务等待超时或地图加载失败会终止启动。
 
 ## 障碍物输入
 
@@ -52,7 +52,7 @@
 
 ## 转向与到点参数
 
-导航参数位于 `config/nav2.yaml`，地图通过启动参数选择。
+导航参数位于 `src/open_pnc_bringup/config/nav2.yaml`，地图通过启动参数选择。
 
 - 终点容差 0.35m、0.45rad；同目标重规划保留已到达位置状态，发新速度前先判断是否到达。
 - 途中原地对齐进入角度 75°；`FollowPath.path_turn_exit_angle=0.349065850`（20° 目标残余），响应余量 0.25 秒、制动估计 1.6rad/s²。
@@ -69,4 +69,4 @@
 - `static_map_bridge.py` / `stored_map_client.py` / `map_codec.py`：文件、服务地图输入。
 - `ffs_map_bridge.py` / `grid_projection.py` / `tf_listener.py`：感知栅格融合和 TF 接收。
 - `cmd_vel_bridge.py`：导航速度到 MC 指令的转换、限速与停车处理。
-- `nav2_overrides/`：四个 Nav2 扩展包，保留上游版权与 Apache-2.0 许可证。
+- [覆盖包说明](nav2_overrides/README-cn.md)：四个 Nav2 扩展包，保留上游版权与 Apache-2.0 许可证。

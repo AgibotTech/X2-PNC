@@ -2,15 +2,13 @@
 
 **简体中文** | [English](README.md)
 
-## 1. 功能说明
+## 1. 项目简介
 
-为灵犀 X2 提供导航能力，基于 ROS 2 Humble 和 Nav2：
+PnC 指规划与控制。本项目根据地图、机器人当前位置和目标点，为灵犀 X2 规划路线并跟踪路线。它可用感知模块输出的障碍物栅格或雷达点云作为障碍物输入，但不负责建图、定位或感知。
 
-- **路径规划**：全局路径规划与局部路径跟踪。
-- **避障**：支持感知栅格或雷达点云两种方式。
-- **定位**：可选开源或闭源定位方案。
+本项目复用 Nav2 的规划与跟踪功能，并针对 X2 调整了到达目标的判定、转向时的提前减速，以及导航服务未及时响应时的恢复流程。
 
-启动与联调方式见[使用示例](docs/cn/usage-examples.md)。
+**第一次使用：**从[上手指南](docs/cn/getting-started.md)开始，先在 X2 的 PC2 板卡上完成编译和包路径检查。这一步不会启动导航，也不能替代实机联调。
 
 [![灵犀 X2 导航演示](docs/assets/demo-cover.png)](docs/assets/demo.mp4)
 
@@ -50,7 +48,7 @@ SDK 与版本信息从灵犀 X2 官网获取：
 
 <https://x2-aimdk.agibot.com/>
 
-需准备宿主机的 `/opt/ros/humble`、`/home/agi/aimdk/src/aimdk_msgs` 和可读的 `/home/agi/.aima/env/super_client.xml`。本地基础镜像 `localhost/agi/aimdk-dev:dev` 按官网「在容器中开发」章节准备。
+厂商 ROS 2、SDK、本地基础镜像及 DDS 配置均不随仓库提供。默认挂载路径和检查步骤见[准备环境](docs/cn/getting-started.md#1-准备环境)。仅凭本仓库不能完成实机导航。
 
 ## 5. 上游项目与改编说明
 
@@ -61,7 +59,7 @@ SDK 与版本信息从灵犀 X2 官网获取：
 | --- | --- | --- | --- |
 | [Nav2](https://github.com/ros-navigation/navigation2)（Humble 1.1.18） | Apache-2.0 | `src/open_pnc_bringup/nav2_overrides/` 四个包；其余包构建时下载 | `nav2_controller` 保持同一目标 XY 到达状态并在发布速度前判定到达；`nav2_regulated_pure_pursuit_controller` 预测式停车与实测偏航收敛；`nav2_behaviors` 为 Spin 恢复加预测式停车；`nav2_lifecycle_manager` 加有限超时的服务发现与状态对账 |
 | [BehaviorTree.CPP](https://github.com/BehaviorTree/BehaviorTree.CPP)（3.8.7） | Apache-2.0 | 构建时下载 | 原样使用，仅作为 Nav2 依赖 |
-| AimDK SLAM（同仓库 `extra/slam`） | 见该模块许可 | 外部定位来源 | 本模块不包含其代码，仅消费其 `map → body_zup` TF 与地图文件 |
+| AimDK SLAM（外部 AimDK SDK 的 `extra/slam`） | 见该模块许可 | 外部定位来源 | 本模块不包含其代码，仅消费其 `map → body_zup` TF 与地图文件 |
 
 ## 6. 文档
 
@@ -75,8 +73,6 @@ SDK 与版本信息从灵犀 X2 官网获取：
 
 ## 7. 许可证
 
-本仓库原创代码与文档采用[木兰宽松许可证第 2 版](LICENSE)。
-第三方组件（Nav2、BehaviorTree.CPP、ROS 2 等）适用各自的许可证，清单见[第三方组件声明](THIRD_PARTY_NOTICES-cn.md)。
+根目录 [LICENSE](LICENSE) 包含木兰宽松许可证第 2 版文本，但自研代码和文档的版权归属及对外授权范围仍**待确认**。不能仅凭该文件推断整个仓库已经按木兰宽松许可证授权。
 
-各组件授权记录与公开前待确认事项见 [LICENSES-cn.md](LICENSES-cn.md)。该文件仍记录了未关闭的许可事项，
-公开发布前需完成审核，本仓库当前不应被整体标记为 Apache-2.0、MIT 或“已完成开源合规”。
+第三方组件（Nav2、BehaviorTree.CPP、ROS 2 等）适用各自的许可证，见[第三方组件声明](THIRD_PARTY_NOTICES-cn.md)。各组件的许可记录和待确认事项见 [LICENSES-cn.md](LICENSES-cn.md)。审核完成前，不应将整个仓库标为 Apache-2.0、MIT、木兰宽松许可证或“已完成开源合规”。
