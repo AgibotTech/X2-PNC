@@ -1,4 +1,4 @@
-# Getting started with open_pnc
+# Getting started with open_pnc on X2
 
 [简体中文](../cn/getting-started.md) · [Repository home](../../README.md) · [Usage examples](usage-examples.md)
 
